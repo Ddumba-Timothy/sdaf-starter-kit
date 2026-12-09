@@ -49,6 +49,9 @@ Use strict layer separation and keep documentation in sync with code:
 ---
 
 ## 5. Test & Verification Commands
+- **Default Output (Mandatory):** Automated unit and integration test suites (`pytest`, `JUnit 5`, `Vitest`/`Playwright`) are always required by default.
+- **CSV Test Matrix (Opt-In Only):** Do **not** generate `docs/qa/*.csv` test matrices by default. Generate a CSV test matrix only when explicitly requested via `--with-csv`, an explicit prompt request, or for client-facing UAT.
+
 ```bash
 # Run unit & API tests with line + branch coverage (Python example)
 pytest --cov=app --cov-branch --cov-report=term-missing

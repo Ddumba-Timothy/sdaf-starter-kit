@@ -19,6 +19,7 @@ Before reading, editing, or generating any code:
 - **Sibling Callers & Helper Audit:** Before editing any write, delete, or index path, search the entire repository for sibling callers and read every helper called.
 - **Post-Commit Side Effects:** Run external side effects (search/index updates, domain events, file deletions) strictly **after** the database transaction commits.
 - **Real-DB & Failure-Path Testing:** Test against a real database (not mocks alone) and test both failure paths (ensuring retryable state/marks, not just logs) and success paths.
+- **Automated Tests Mandatory / CSV Matrix Opt-In:** Automated unit and integration tests (`PyTest`, `JUnit 5`, `Vitest`/`Playwright`) are **always required by default**. A CSV test matrix (`docs/qa/*.csv`) is **strictly opt-in** — generate it ONLY when explicitly requested by the developer/QA or required for client UAT.
 - **Definition-of-Done Checklist:** Before declaring done, run a review focused on failure paths and status-change triggers, then output a Definition-of-Done checklist marking each item `MET` or `NOT MET` (with reasons if `NOT MET`).
 
 ## 4. Mandatory Hostile Review Gate
