@@ -1,6 +1,6 @@
-## Linked Specification (Required)
-- **Spec File:** `docs/specs/TICKET-ID-short-name.md`
-- **Summary of Changes:** <!-- 2–3 bullet points matching the approved spec -->
+## Linked Specification or Fast-Track (Required)
+- **Spec File (or Fast-Track):** `docs/specs/TICKET-ID-short-name.md` *(or `Fast-Track: <30 lines, no DB schema, auth/permissions, or financial math impact` — runs Core Pillars 1–3 only)*
+- **Summary of Changes:** <!-- 2–3 bullet points matching the approved spec or Fast-Track scope -->
 
 ---
 
@@ -22,4 +22,4 @@
 - [ ] **Automated Tests & Coverage Ratchet:** Automated unit/integration tests pass and branch coverage did not decrease (`>= 80%` line / `>= 70%` branch overall; `>= 90%` line / `>= 85%` branch on critical modules & new/changed code).
   - *Measured Line Coverage:* `___%` | *Measured Branch Coverage:* `___%`
 - [ ] **Optional:** CSV UAT matrix attached (if requested / client-facing).
-- [ ] **Memory Updated:** `.agents/memory.md` updated with any new architecture decisions and any failed approaches in the **Dead-End Ledger**.
+- [ ] **Memory Updated & Capped:** `.agents/memory.md` updated with any new architecture decisions or **Dead-End Ledger** entries and kept **`<= 40 lines`**.

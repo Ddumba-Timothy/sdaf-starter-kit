@@ -38,7 +38,15 @@ Use strict layer separation and keep documentation in sync with code:
 
 ---
 
-## 4. Security Guardrails (Non-Negotiable)
+## 4. Token Hygiene Rules
+- **Surgical File Context:** Read `.agents/SKILL.md` and `.agents/memory.md` first, then inspect only task-relevant files and line ranges rather than scanning the whole repo.
+- **Right-Sized Models:** Use fast/lightweight models for trivial edits and lookups; reserve reasoning-heavy models for architecture, security, and hostile reviews.
+- **Fresh Sessions Between Tickets:** Start a new or cleared conversation for each ticket to prevent stale context bloat.
+- **Opt-In CSV Matrices:** Default to automated unit/integration tests; generate `docs/qa/*.csv` only when explicitly requested.
+
+---
+
+## 5. Security Guardrails (Non-Negotiable)
 1. **Zero Hardcoded Secrets:** Never commit API keys, tokens, passwords, or connection strings. Load all secrets from `.env` (local) or Secrets Manager (prod).
 2. **Strict Tenant & Ownership Isolation (IDOR Defense):** Every read and write MUST be scoped to the authenticated user's `tenant_id` / `user_id` derived from a verified auth token or session header — **never** trust a `tenant_id` supplied in the request body or URL alone.
 3. **Exact Financial & Precision Math:** Always use `Decimal` / `BigDecimal` / `NUMERIC(19,4)` (or exact integer minor units) for currency, fees, penalties, interest rates, and scores. **Never use `float` or `double`.**
@@ -48,7 +56,7 @@ Use strict layer separation and keep documentation in sync with code:
 
 ---
 
-## 5. Test & Verification Commands
+## 6. Test & Verification Commands
 - **Default Output (Mandatory):** Automated unit and integration test suites (`pytest`, `JUnit 5`, `Vitest`/`Playwright`) are always required by default.
 - **CSV Test Matrix (Opt-In Only):** Do **not** generate `docs/qa/*.csv` test matrices by default. Generate a CSV test matrix only when explicitly requested via `--with-csv`, an explicit prompt request, or for client-facing UAT.
 

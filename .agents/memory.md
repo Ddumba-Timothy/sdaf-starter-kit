@@ -1,6 +1,6 @@
 # memory.md — Persistent Project Memory & Dead-End Ledger
 
-> **Agent Instruction:** Read this file at the start of every session before writing code. Keep entries concise to preserve context window tokens. Update whenever an architectural decision is made or a non-obvious failure is resolved.
+> **Agent Instruction:** Read this file at the start of every session before writing code. **STRICT CAP: Keep this file `<= 40 lines`** (prune or archive stale entries when adding new ones) to preserve context window tokens. Update whenever an architectural decision is made or a non-obvious failure is resolved.
 
 ---
 
