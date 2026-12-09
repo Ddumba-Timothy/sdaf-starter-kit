@@ -4,13 +4,17 @@
 
 ---
 
-## 6-Point Hostile Review (`hostile-reviewer` Verdict: PASS)
-- [ ] **1. Security & Auth / IDOR:** All reads/writes are strictly scoped to the authenticated user's `tenant_id` / `user_id`; zero hardcoded secrets.
-- [ ] **2. Financial & Data Integrity:** All currency, rate, fee, and score fields use `Decimal` / `BigDecimal` / `NUMERIC(19,4)` (zero `float`/`double`).
-- [ ] **3. Edge Cases & Nulls:** Boundary, zero, negative, and null inputs are validated; list endpoints are paginated (`?page=1&limit=20`).
-- [ ] **4. Concurrency & Idempotency:** State-changing endpoints are protected against duplicate retries (`Idempotency-Key` and/or row locks).
-- [ ] **5. Safe Error Handling:** Deterministic error codes returned without leaking SQL queries, stack traces, or internal paths.
-- [ ] **6. Scope & Schema Sync:** Changes strictly match the linked spec; any DB migration includes a matching `/docs/data-schema/` update.
+## 6-Point Hostile Review (`hostile-reviewer` Verdict: PASS across all active pillars)
+
+### Always-On Core Pillars
+- [ ] **1. Scope, Sibling Paths & Spec Alignment:** Changes strictly match the linked spec; all sibling write/delete/index paths and reused helpers are accounted for; any DB migration includes a `/docs/data-schema/` update.
+- [ ] **2. Edge Cases, Failure Paths & Safe Error Handling:** Boundary, zero, negative, and null inputs are validated; failure paths leave retryable marks (not just logs) and return deterministic error envelopes without leaking SQL queries, stack traces, or internal paths.
+- [ ] **3. Baseline Security:** Zero hardcoded secrets, SQL/command injection, XSS, unsafe deserialization, or exposed PII/secrets in logs.
+
+### Conditional Risk Pillars *(Mark `[x]` if active and passed, or `N/A` if skipped in spec)*
+- [ ] **4. Auth & Tenant Isolation** *(or `N/A`)*: All reads/writes are strictly scoped to session-derived `tenant_id` / `user_id`; RBAC and IDOR protections verified.
+- [ ] **5. Financial & Data Integrity** *(or `N/A`)*: All currency, rate, fee, penalty, and score fields use `Decimal` / `BigDecimal` / `NUMERIC(19,4)` (zero `float`/`double`); schema stays in sync.
+- [ ] **6. Concurrency, Idempotency & Post-Commit Side Effects** *(or `N/A`)*: State-changing endpoints are protected against duplicate retries (`Idempotency-Key` and/or row locks); search/event/file side effects run strictly after DB commit.
 
 ---
 

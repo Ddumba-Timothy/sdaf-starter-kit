@@ -1,4 +1,4 @@
-# AGENTS.md — E&M Hub SDAF v1.0 Entrypoint
+# AGENTS.md — E&M Hub SDAF v1.1 Entrypoint
 
 > **Mandatory Protocol:** Every AI coding agent (Antigravity, Claude Code, Cursor, GitHub Copilot) operating in this repository MUST follow these rules without exception.
 
@@ -15,18 +15,27 @@ Before reading, editing, or generating any code:
 - When drafting a new spec from `SPEC_TEMPLATE.md`, automatically evaluate and pre-check the applicable Risk Profile boxes based on the feature scope so the developer only needs to review and approve.
 - If a requested change contradicts or extends beyond the linked spec, **stop and ask** before writing code.
 
-## 3. Mandatory Hostile Review Gate
-- Before opening any Pull Request / Merge Request, you **MUST** invoke the `hostile-reviewer` subagent (defined in [`.agents/agents/hostile-reviewer.md`](.agents/agents/hostile-reviewer.md)) against your diff and linked spec.
-- A PR cannot be opened until `hostile-reviewer` returns **`VERDICT: PASS`** across all 6 pillars.
-- Never append Co-Authored-By trailers or AI attribution footers to git commits or PR descriptions.
+## 3. System-Completeness & Verification Rules
+- **Sibling Callers & Helper Audit:** Before editing any write, delete, or index path, search the entire repository for sibling callers and read every helper called.
+- **Post-Commit Side Effects:** Run external side effects (search/index updates, domain events, file deletions) strictly **after** the database transaction commits.
+- **Real-DB & Failure-Path Testing:** Test against a real database (not mocks alone) and test both failure paths (ensuring retryable state/marks, not just logs) and success paths.
+- **Definition-of-Done Checklist:** Before declaring done, run a review focused on failure paths and status-change triggers, then output a Definition-of-Done checklist marking each item `MET` or `NOT MET` (with reasons if `NOT MET`).
 
-## 4. Persistent Memory & Dead-End Ledger
+## 4. Mandatory Hostile Review Gate
+- Before opening any Pull Request / Merge Request, you **MUST** invoke the `hostile-reviewer` subagent (defined in [`.agents/agents/hostile-reviewer.md`](.agents/agents/hostile-reviewer.md)) against your diff and linked spec.
+- The 6-Point Hostile Review uses two tiers:
+  - **Always-On Core Pillars:** `1. Scope, Sibling Paths & Spec Alignment`, `2. Edge Cases, Failure Paths & Safe Error Handling`, `3. Baseline Security`.
+  - **Conditional Risk Pillars (activated by spec checkboxes):** `4. Auth & Tenant Isolation`, `5. Financial & Data Integrity`, `6. Concurrency, Idempotency & Post-Commit Side Effects`.
+- A PR cannot be opened until `hostile-reviewer` returns **`VERDICT: PASS` across all active pillars**.
+- Never append `Co-Authored-By` trailers or AI attribution footers to git commits or PR descriptions.
+
+## 5. Persistent Memory & Dead-End Ledger
 - Whenever you encounter a non-obvious bug, environmental quirk, or failed approach, record it immediately in the **Dead-End Ledger** inside [`.agents/memory.md`](.agents/memory.md).
 - Log meaningful architectural choices in the **Architecture Decisions Log** in the same file.
 
-## 5. Coverage Ratchet Rule
+## 6. Coverage Ratchet Rule
 - **Branch coverage must only go up, never down.**
-- Minimum gates per E&M Hub SDAF v1.0:
+- Minimum gates per E&M Hub SDAF v1.1:
   - **Whole Repository:** `>= 80%` line coverage, `>= 70%` branch coverage.
   - **Critical Modules** (payments, financial math, auth, tenant isolation) & **New/Changed Code:** `>= 90%` line coverage, `>= 85%` branch coverage.
   - **Legacy Repositories (< 80%):** Baseline is locked; overall coverage ratchets up by `+5%` per sprint and all new/changed code must still meet `>= 90%` line / `>= 85%` branch.

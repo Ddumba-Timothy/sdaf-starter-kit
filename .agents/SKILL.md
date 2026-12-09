@@ -12,30 +12,43 @@
 
 ---
 
-## 2. Directory Rules
-Follow E&M Hub Development Standards (Section 15):
+## 2. Directory Rules & Standard Layouts
+Use strict layer separation and keep documentation in sync with code:
 - `docs/specs/` — Approved feature and bugfix specifications (`*.md`).
 - `docs/data-schema/` — Living database schema documentation (must stay in sync with migrations).
 - `migrations/` — Versioned database migrations only; never mutate production schemas manually.
 - Application code follows strict layer separation:
-  - **Python (FastAPI):** `app/api/` (thin routers), `app/services/` (business logic), `app/models/` (DB entities), `app/schemas/` (Pydantic DTOs), `tests/`.
-  - **Java (Spring Boot):** `controller/`, `service/`, `repository/`, `entity/`, `dto/`, `config/`.
-  - **Frontend (React / Angular):** Strict TypeScript (`any` disallowed), typed API clients, schema-validated forms.
+  - **Python (FastAPI):**
+    - `app/api/` — thin HTTP routers (request parsing, auth/tenant dependency injection, response serialization)
+    - `app/services/` — business logic and transaction boundaries
+    - `app/models/` — ORM / DB entities
+    - `app/schemas/` — Pydantic DTOs
+    - `tests/` — unit, integration, and API tests
+  - **Java (Spring Boot):** `controller/`, `service/`, `repository/`, `entity/`, `dto/`, `config/`, `src/test/`.
+  - **Frontend (React / Angular):** `src/api/` (typed API clients), `src/components/`, `src/pages/`, `src/schemas/` (schema-validated forms; strict TypeScript with `any` disallowed).
 - Keep functions small (`< 40 lines`), single-responsibility, and free of dead code or `TODO` stubs.
 
 ---
 
-## 3. Security Guardrails (Non-Negotiable)
+## 3. System-Completeness & Definition-of-Done Rules
+1. **Sibling Callers & Helper Audit:** Before editing any write, delete, or index path, search the entire repository for all sibling callers and read every helper function called.
+2. **Post-Commit Side Effects:** Run external side effects (search/index updates, domain events, webhooks, file/folder deletions) strictly **after** the database transaction commits.
+3. **Real-DB & Failure-Path Testing:** Test against a real database (not mocks alone) and test **both** failure paths (verifying retryable marks/state, not just logs) and success paths.
+4. **Definition-of-Done Checklist:** Before declaring any task done, run a review focused on failure paths and status-change triggers, then output a Definition-of-Done checklist marking each item `MET` or `NOT MET` (with concrete reasons for any `NOT MET` item).
+
+---
+
+## 4. Security Guardrails (Non-Negotiable)
 1. **Zero Hardcoded Secrets:** Never commit API keys, tokens, passwords, or connection strings. Load all secrets from `.env` (local) or Secrets Manager (prod).
 2. **Strict Tenant & Ownership Isolation (IDOR Defense):** Every read and write MUST be scoped to the authenticated user's `tenant_id` / `user_id` derived from a verified auth token or session header — **never** trust a `tenant_id` supplied in the request body or URL alone.
-3. **Exact Financial & Precision Math:** Always use `Decimal` / `BigDecimal` / `NUMERIC(19,4)` (or exact integer minor units) for currency, fees, interest rates, and scores. **Never use `float` or `double`.**
+3. **Exact Financial & Precision Math:** Always use `Decimal` / `BigDecimal` / `NUMERIC(19,4)` (or exact integer minor units) for currency, fees, penalties, interest rates, and scores. **Never use `float` or `double`.**
 4. **Concurrency & Idempotency:** Protect state-changing `POST`/`PUT` financial or workflow endpoints against duplicate retries using `Idempotency-Key` headers and/or row-level locks (`SELECT ... FOR UPDATE`).
 5. **Safe Error Handling:** Return clean, deterministic error envelopes with a `request_id`. Never leak SQL queries, stack traces, or internal file paths.
 6. **AI Supply-Chain Hygiene:** Use only E&M-approved Tier 1 endpoints for proprietary code/specs. Never route Hub code through unvetted third-party proxy routers.
 
 ---
 
-## 4. Test & Verification Commands
+## 5. Test & Verification Commands
 ```bash
 # Run unit & API tests with line + branch coverage (Python example)
 pytest --cov=app --cov-branch --cov-report=term-missing
